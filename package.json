@@ -1,0 +1,24 @@
+{
+  "name": "excel-web-viewer",
+  "version": "1.0.0",
+  "description": "Upload Excel, view like a table, search/filter (FA/EN/digits), download as PDF",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "body-parser": "^2.2.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-ejs-layouts": "^2.5.1",
+    "multer": "^1.4.5-lts.1",
+    "pdfkit": "^0.13.0",
+    "xlsx": "^0.18.5"
+  },
+  "author": "AHMADI",
+  "license": "ISC",
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

@@ -1,0 +1,54 @@
+<div class="container py-4">
+  <h1 class="text-center mb-4">📊 نمایش فایل Excel</h1>
+
+  <!-- فرم آپلود -->
+  <div class="card p-4 mb-4 shadow-sm">
+    <form action="/upload" method="POST" enctype="multipart/form-data">
+      <input type="file" name="excelFile" required>
+      <button type="submit" class="btn btn-primary mt-2">آپلود</button>
+    </form>
+  </div>
+
+  <!-- پیام خطا -->
+  <% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+
+  <!-- نمایش شیت‌ها -->
+  <% if (sheetData) { %>
+    <ul class="nav nav-tabs mb-3">
+      <% sheets.forEach((sheet, idx) => { %>
+        <li class="nav-item">
+          <button class="nav-link <%= idx===0?'active':'' %>" type="button" onclick="showSheet('<%= sheet %>')">
+            <%= sheet %>
+          </button>
+        </li>
+      <% }) %>
+    </ul>
+
+    <% sheets.forEach((sheet, idx) => { %>
+      <div id="sheet-<%= sheet %>" style="<%= idx===0?'':'display:none;' %>">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover table-sm text-center datatable">
+            <thead class="table-primary">
+              <tr>
+                <% sheetData[sheet][0].forEach(col => { %>
+                  <th><%= col %></th>
+                <% }) %>
+              </tr>
+            </thead>
+            <tbody>
+              <% sheetData[sheet].slice(1).forEach(row => { %>
+                <tr>
+                  <% row.forEach(cell => { %>
+                    <td><%= cell || '' %></td>
+                  <% }) %>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% }) %>
+  <% } %>
+</div>
