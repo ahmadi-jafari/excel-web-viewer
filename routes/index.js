@@ -5,7 +5,6 @@ const path = require("path");
 const xlsx = require("xlsx");
 const fs = require("fs");
 
-// تنظیمات Multer
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadDir = "uploads/";
@@ -18,20 +17,31 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// صفحه اصلی
+const loadedDocuments = [];
+
 router.get("/", (req, res) => {
-  res.render("index", { sheetData: null, sheets: null, filename: null, error: null });
+  res.render("index", { 
+    sheetData: null, 
+    sheets: null, 
+    filename: null, 
+    error: null,
+    loadedDocuments: loadedDocuments
+  });
 });
 
-// GET /upload برای جلوگیری از ارور
 router.get("/upload", (req, res) => {
   res.redirect("/");
 });
 
-// POST /upload
 router.post("/upload", upload.single("excelFile"), (req, res) => {
   if (!req.file) {
-    return res.render("index", { sheetData: null, sheets: null, filename: null, error: "لطفا یک فایل Excel انتخاب کنید" });
+    return res.render("index", { 
+      sheetData: null, 
+      sheets: null, 
+      filename: null, 
+      error: "Please select an Excel file to upload",
+      loadedDocuments: loadedDocuments
+    });
   }
 
   try {
@@ -43,10 +53,28 @@ router.post("/upload", upload.single("excelFile"), (req, res) => {
       sheetsData[sheet] = xlsx.utils.sheet_to_json(workbook.Sheets[sheet], { header: 1 });
     });
 
-    res.render("index", { sheetData: sheetsData, sheets: sheetNames, filename: req.file.originalname, error: null });
+    loadedDocuments.push({
+      filename: req.file.originalname,
+      path: req.file.path,
+      uploadedAt: new Date()
+    });
+
+    res.render("index", { 
+      sheetData: sheetsData, 
+      sheets: sheetNames, 
+      filename: req.file.originalname, 
+      error: null,
+      loadedDocuments: loadedDocuments
+    });
   } catch (err) {
     console.error(err);
-    res.render("index", { sheetData: null, sheets: null, filename: null, error: "خطا در خواندن فایل Excel" });
+    res.render("index", { 
+      sheetData: null, 
+      sheets: null, 
+      filename: null, 
+      error: "Error reading Excel file. Please make sure it is a valid Excel file.",
+      loadedDocuments: loadedDocuments
+    });
   }
 });
 

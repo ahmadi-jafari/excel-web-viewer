@@ -1,54 +1,108 @@
-<div class="container py-4">
-  <h1 class="text-center mb-4">📊 نمایش فایل Excel</h1>
-
-  <!-- فرم آپلود -->
-  <div class="card p-4 mb-4 shadow-sm">
-    <form action="/upload" method="POST" enctype="multipart/form-data">
-      <input type="file" name="excelFile" required>
-      <button type="submit" class="btn btn-primary mt-2">آپلود</button>
-    </form>
+<div class="content-wrapper">
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <h2 class="fw-bold">Excel File Viewer</h2>
+      <p class="text-muted">Upload and view Excel files in table format</p>
+    </div>
+    <div class="col-md-6 text-md-end">
+      <div class="input-group search-box">
+        <span class="input-group-text">
+          <i class="fas fa-search"></i>
+        </span>
+        <input type="text" id="searchTable" class="form-control" placeholder="Search in table...">
+      </div>
+    </div>
   </div>
 
-  <!-- پیام خطا -->
   <% if (error) { %>
-    <div class="alert alert-danger"><%= error %></div>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fas fa-exclamation-circle me-2"></i>
+      <span><%= error %></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
   <% } %>
 
-  <!-- نمایش شیت‌ها -->
-  <% if (sheetData) { %>
-    <ul class="nav nav-tabs mb-3">
+  <% if (filename) { %>
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+      <i class="fas fa-file-excel me-2"></i>
+      <span>Uploaded file: <strong><%= filename %></strong></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% } %>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover table-sm" id="dataTable">
+          <thead class="table-dark">
+            <tr>
+              <th class="id-column">#</th>
+              <th id="filenameHeader">Filename</th>
+              <th class="date-column">Uploaded Date</th>
+              <th class="actions-column">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="4" class="text-center text-muted">No documents loaded. Upload an Excel file to view data.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <% if (sheetData && sheets) { %>
+<% if (loadedDocuments && loadedDocuments.length > 0) { %>
+<div class="loaded-documents mt-4">
+  <h6 class="text-uppercase fw-semibold mb-3">Loaded Documents</h6>
+  <ul class="nav flex-column">
+    <% loadedDocuments.forEach((doc, idx) => { %>
+    <li class="nav-item">
+      <a href="#" class="nav-link document-link" data-index="<%= idx %>" onclick="loadDocument('<%= doc.filename %>', this)">
+        <i class="fas fa-file-excel me-2"></i><%= doc.filename %>
+      </a>
+    </li>
+    <% }) %>
+  </ul>
+</div>
+<% } %>
+    <div class="d-flex flex-wrap gap-2 mb-3">
       <% sheets.forEach((sheet, idx) => { %>
-        <li class="nav-item">
-          <button class="nav-link <%= idx===0?'active':'' %>" type="button" onclick="showSheet('<%= sheet %>')">
-            <%= sheet %>
-          </button>
-        </li>
+        <button class="btn btn-outline-primary <%= idx===0?'active':'' %>" type="button" onclick="showSheet('<%= sheet %>')" data-sheet="<%= sheet %>">
+          <i class="fas fa-file-excel me-2"></i><%= sheet %>
+        </button>
       <% }) %>
-    </ul>
+    </div>
 
     <% sheets.forEach((sheet, idx) => { %>
-      <div id="sheet-<%= sheet %>" style="<%= idx===0?'':'display:none;' %>">
+      <div id="sheet-<%= sheet %>" class="sheet-tab-content <%= idx===0?'active':'' %>">
         <div class="table-responsive">
-          <table class="table table-bordered table-hover table-sm text-center datatable">
+          <table class="table table-bordered table-hover table-sm" id="table-<%= sheet %>">
             <thead class="table-primary">
               <tr>
-                <% sheetData[sheet][0].forEach(col => { %>
-                  <th><%= col %></th>
-                <% }) %>
+                <% if (sheetData[sheet] && sheetData[sheet][0]) { %>
+                  <% sheetData[sheet][0].forEach(col => { %>
+                    <th><%= col %></th>
+                  <% }) %>
+                <% } %>
               </tr>
             </thead>
             <tbody>
-              <% sheetData[sheet].slice(1).forEach(row => { %>
-                <tr>
-                  <% row.forEach(cell => { %>
-                    <td><%= cell || '' %></td>
-                  <% }) %>
-                </tr>
-              <% }) %>
+              <% if (sheetData[sheet]) { %>
+                <% sheetData[sheet].slice(1).forEach((row, rowIndex) => { %>
+                  <tr>
+                    <% row.forEach(cell => { %>
+                      <td><%= cell !== null && cell !== undefined ? cell : '' %></td>
+                    <% }) %>
+                  </tr>
+                <% }) %>
+              <% } %>
             </tbody>
           </table>
         </div>
       </div>
     <% }) %>
+  </div>
   <% } %>
 </div>
